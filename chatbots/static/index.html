@@ -1,0 +1,75 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+        #chatbox {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        #userInput {
+            width: 80%;
+            padding: 10px;
+        }
+        #sendBtn {
+            padding: 10px 20px;
+        }
+        .message {
+            margin: 10px 0;
+        }
+        .user {
+            font-weight: bold;
+            color: #333;
+        }
+        .bot {
+            color: #007BFF;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chat with Your Bot</h1>
+    <div id="chatbox"></div>
+    <input type="text" id="userInput" placeholder="Type your message here..." />
+    <button id="sendBtn">Send</button>
+
+    <script>
+        const chatbox = document.getElementById("chatbox");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+
+        sendBtn.onclick = async () => {
+            const prompt = userInput.value.trim();
+            if (!prompt) return;
+
+            // Display user message
+            chatbox.innerHTML += `<div class="message user">You: ${prompt}</div>`;
+            userInput.value = "";
+
+            try {
+                const response = await fetch("http://127.0.0.1:4000/chatbot", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt })
+                });
+
+                const reply = await response.text();
+                chatbox.innerHTML += `<div class="message bot">Bot: ${reply}</div>`;
+                chatbox.scrollTop = chatbox.scrollHeight;
+            } catch (error) {
+                chatbox.innerHTML += `<div class="message bot">Bot: Error connecting to server.</div>`;
+            }
+        };
+    </script>
+</body>
+</html>
